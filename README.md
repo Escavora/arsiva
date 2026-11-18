@@ -7,7 +7,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
 ![Neon Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?logo=postgresql&logoColor=white)
 
-Aplikasi arsip dokumen legal bank untuk Credit Operations Department, RO BRI
+Aplikasi arsip dokumen legal bank untuk Retail Credit Operation Section, RO BRI
 Pekanbaru: unggah hasil scan, kategorikan, pantau masa berlaku dan kedaluwarsa,
 kelola jadwal mitra notaris, dan bagikan dokumen ke pihak luar lewat tautan
 yang berbatas waktu dan bisa dicabut.

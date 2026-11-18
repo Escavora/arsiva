@@ -503,7 +503,7 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           color: "color-mix(in srgb, var(--color-text) 62%, transparent)",
         }}
       >
-        CREDIT OPERATIONS DEPARTMENT - RO BRI PEKANBARU
+        RETAIL CREDIT OPERATION SECTION - RO BRI PEKANBARU
       </div>
       <div
         style={{

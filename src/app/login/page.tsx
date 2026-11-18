@@ -198,7 +198,7 @@ function LoginForm() {
         </div>
 
         <div style={{ marginTop: 32, fontSize: "var(--t-label)", color: muted(58) }}>
-          Akses terbatas untuk pegawai terdaftar, Credit Operations Department RO BRI Pekanbaru.
+          Akses terbatas untuk pegawai terdaftar, Retail Credit Operation Section RO BRI Pekanbaru.
         </div>
       </div>
 

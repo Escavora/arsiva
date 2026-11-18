@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Staf legal dan operasional di Credit Operations Department, RO BRI Pekanbaru. Mereka bekerja di meja kerja (desktop) untuk mengunggah hasil scan, mencari dokumen, dan menindaklanjuti dokumen yang mendekati masa berlaku. Tiga peran: **Admin** (kelola pengguna, master data, semua dokumen), **Team Member** (unggah dan bagikan dokumen), **Pembaca** (hanya melihat, mis. unit Audit Internal). Penerima tautan berbagi (notaris dan rekanan) adalah audiens luar yang hanya membuka satu dokumen lewat tautan, tanpa akun.
+Staf legal dan operasional di Retail Credit Operation Section, RO BRI Pekanbaru. Mereka bekerja di meja kerja (desktop) untuk mengunggah hasil scan, mencari dokumen, dan menindaklanjuti dokumen yang mendekati masa berlaku. Tiga peran: **Admin** (kelola pengguna, master data, semua dokumen), **Team Member** (unggah dan bagikan dokumen), **Pembaca** (hanya melihat, mis. unit Audit Internal). Penerima tautan berbagi (notaris dan rekanan) adalah audiens luar yang hanya membuka satu dokumen lewat tautan, tanpa akun.
 
 ## Product Purpose
 
@@ -32,7 +32,7 @@ Alur kerja nyata: dokumen dipindai, diunggah dengan jenis, tujuan, kategori, dan
 
 ## Brand Commitments
 
-Semua teks antarmuka berbahasa Indonesia baku dengan nada formal-ramah; hindari jargon dan istilah asing yang tidak perlu. Nama produk: ARSIVA, "Arsip Dokumen Legal". Unit: Credit Operations Department, RO BRI Pekanbaru. Tidak ada logo atau aset merek resmi BRI di repositori; identitas visual saat ini dibuat sendiri dan tidak boleh diklaim sebagai merek resmi.
+Semua teks antarmuka berbahasa Indonesia baku dengan nada formal-ramah; hindari jargon dan istilah asing yang tidak perlu. Nama produk: ARSIVA, "Arsip Dokumen Legal". Unit: Retail Credit Operation Section, RO BRI Pekanbaru. Tidak ada logo atau aset merek resmi BRI di repositori; identitas visual saat ini dibuat sendiri dan tidak boleh diklaim sebagai merek resmi.
 
 ## Evidence on Hand
 

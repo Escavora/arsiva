@@ -230,7 +230,7 @@ export default function LandingPage() {
             {/* Atribusi instansi: sebelumnya lencana di atas judul; teksnya sama. */}
             <div className="landing-muncul" style={{ animationDelay: "320ms", display: "inline-flex", alignItems: "center", gap: 8, marginTop: 36, fontSize: 13, color: muted(66) }}>
               <ShieldCheck size={15} style={{ color: "var(--color-accent-400)", flex: "none" }} />
-              Credit Operations Department, RO BRI Pekanbaru
+              Retail Credit Operation Section, RO BRI Pekanbaru
             </div>
           </div>
 
@@ -412,7 +412,7 @@ export default function LandingPage() {
             <span>Arsip Dokumen Legal</span>
           </div>
           <div style={{ marginLeft: "auto", fontSize: 12, color: muted(60) }}>
-            Credit Operations Department, RO BRI Pekanbaru
+            Retail Credit Operation Section, RO BRI Pekanbaru
           </div>
         </div>
       </footer>

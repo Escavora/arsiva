@@ -49,7 +49,7 @@ export async function GET() {
     const L: string[] = [];
     L.push("sep=;");
     L.push(baris("LAPORAN ARSIP DOKUMEN LEGAL — ARSIVA"));
-    L.push(baris("Credit Operations Department - RO BRI Pekanbaru"));
+    L.push(baris("Retail Credit Operation Section - RO BRI Pekanbaru"));
     L.push(baris("Tanggal laporan", fmt(todayISO())));
     L.push(baris("Dibuat oleh", user.name, user.email));
     L.push(baris("Ambang pengingat", `${ambang} hari`));
