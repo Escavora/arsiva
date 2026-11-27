@@ -30,6 +30,8 @@ type NavItem = {
   label: string;
   icon: Icon;
   adminOnly?: boolean;
+  /** Hanya Admin & Team Member (Pembaca tidak boleh mengubah arsip). */
+  writerOnly?: boolean;
   badge?: boolean;
   /** Rona penunjuk arah: ikon menu memakai warna ini, dan latar saat aktif ikut berona. */
   rona: string;
@@ -38,7 +40,7 @@ type NavItem = {
 const OPERASIONAL: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: SquaresFour, rona: RONA_HALAMAN.dashboard },
   { href: "/arsip", label: "Arsip Dokumen", icon: Folders, rona: RONA_HALAMAN.arsip },
-  { href: "/unggah", label: "Unggah Dokumen", icon: UploadSimple, rona: RONA_HALAMAN.unggah },
+  { href: "/unggah", label: "Unggah Dokumen", icon: UploadSimple, writerOnly: true, rona: RONA_HALAMAN.unggah },
   {
     href: "/pengingat",
     label: "Pengingat Kedaluwarsa",
@@ -68,11 +70,12 @@ function isActive(pathname: string, href: string) {
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { me, counts, isAdmin, logout } = useArsiva();
+  const { me, counts, isAdmin, canWrite, logout } = useArsiva();
   const router = useRouter();
 
   const renderItem = (item: NavItem) => {
     if (item.adminOnly && !isAdmin) return null;
+    if (item.writerOnly && !canWrite) return null;
     const on = isActive(pathname, item.href);
     const IconEl = item.icon;
     return (

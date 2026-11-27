@@ -176,7 +176,7 @@ const LABEL_PENDEK: Record<string, string> = {
 type Tab = "kategori" | "jenis" | "pengelola";
 
 export default function DashboardPage() {
-  const { me, counts, stats, allDocs, state, threshold } = useArsiva();
+  const { me, counts, stats, allDocs, state, threshold, canWrite } = useArsiva();
   // Sebelum dokumen tiba, angka nol bukan "arsip kosong". Bagian berbasis data baru dipasang
   // setelah siap, sehingga animasi masuknya (cincin, batang, ubin) berjalan dengan data sungguhan.
   const siap = state.siap.documents;
@@ -239,10 +239,12 @@ export default function DashboardPage() {
             </div>
           )}
           <div style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
-            <Link className="btn btn-primary btn-solid" href="/unggah">
-              <UploadSimple size={16} />
-              Unggah
-            </Link>
+            {canWrite && (
+              <Link className="btn btn-primary btn-solid" href="/unggah">
+                <UploadSimple size={16} />
+                Unggah
+              </Link>
+            )}
             <a className="btn btn-secondary" href="/api/laporan" download title="Unduh laporan ringkasan arsip (CSV)">
               <FileArrowDown size={16} />
               Laporan

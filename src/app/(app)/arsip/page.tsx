@@ -41,7 +41,7 @@ export default function ArsipPage() {
 function ArsipInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { allDocs, state } = useArsiva();
+  const { allDocs, state, canWrite } = useArsiva();
 
   const [q, setQ] = React.useState(searchParams.get("q") ?? "");
   const [cat, setCat] = React.useState("Semua");
@@ -98,12 +98,12 @@ function ArsipInner() {
         ket={state.siap.documents
           ? <><strong style={{ color: "var(--color-text)", fontWeight: 600 }}>{rows.length}</strong> dari {allDocs.length} dokumen · diurutkan dari yang terbaru</>
           : "Memuat arsip…"}
-        aksi={
+        aksi={canWrite ? (
           <Link className="btn btn-primary btn-solid" href="/unggah">
             <UploadSimple size={16} />
             Unggah Dokumen
           </Link>
-        }
+        ) : undefined}
       />
 
       <div className="card elev-sm" style={{ padding: "var(--pad-kartu)", gap: "var(--space-4)" }}>
