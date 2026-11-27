@@ -292,7 +292,7 @@ export function ArsivaProvider({ children }: { children: React.ReactNode }) {
       nama,
       panggilan: nama.split(" ")[0] ?? nama,
       peran,
-      peranText: `${peran} · ${sessionUser?.unit ?? "Divisi Legal"}`,
+      peranText: `${peran} · ${sessionUser?.unit ?? "Retail Credit Operation Section"}`,
       inisial: initials(nama),
       email: sessionUser?.email ?? "",
     };

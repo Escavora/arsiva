@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     const pass = String(password ?? "").trim() || "arsiva123";
     if (pass.length < 8) throw new HttpError(400, "Kata sandi minimal 8 karakter.");
 
-    const unitKerja = String(unit ?? "").trim() || "Divisi Legal";
+    const unitKerja = String(unit ?? "").trim() || "Retail Credit Operation Section";
 
     // Akun dibuat di Clerk (yang menyimpan kata sandi), lalu profilnya di sini.
     const clerkId = await buatAkun({ nama: n, email: mail, password: pass });

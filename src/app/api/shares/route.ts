@@ -91,7 +91,7 @@ export async function POST(req: Request) {
 
     const judul = `Dokumen dibagikan: ${doc.namaDokumen}`;
     const paragraf = [
-      `${user.name} dari Divisi Legal membagikan sebuah dokumen kepada Anda.`,
+      `${user.name} dari Retail Credit Operation Section, RO BRI Pekanbaru, membagikan sebuah dokumen kepada Anda.`,
       `Dokumen: "${doc.namaDokumen}".`,
       `Tautan ini bersifat pribadi dan berlaku sampai ${berlaku} (${days} hari), setelah itu otomatis tidak dapat dibuka lagi.`,
     ];
