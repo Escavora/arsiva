@@ -133,6 +133,7 @@ type Ctx = {
   updateDoc: (id: number, fields: {
     nama: string; ket: string; exp: string;
     categoryId: number | null; typeId: number | null; purposeId: number | null;
+    categoryBaru?: string; typeBaru?: string; purposeBaru?: string;
   }) => Promise<boolean>;
   removeDoc: (id: number) => Promise<boolean>;
   // master data
@@ -346,7 +347,7 @@ export function ArsivaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addDoc = React.useCallback(
-    (form: FormData) => run(() => api("/api/documents", { method: "POST", body: form }), "Dokumen tersimpan di arsip.", ["documents", "categories", "notifications"]),
+    (form: FormData) => run(() => api("/api/documents", { method: "POST", body: form }), "Dokumen tersimpan di arsip.", ["documents", "categories", "types", "purposes", "notifications"]),
     [run],
   );
 
@@ -354,11 +355,12 @@ export function ArsivaProvider({ children }: { children: React.ReactNode }) {
     (id: number, fields: {
       nama: string; ket: string; exp: string;
       categoryId: number | null; typeId: number | null; purposeId: number | null;
+      categoryBaru?: string; typeBaru?: string; purposeBaru?: string;
     }) =>
       run(
         () => api(`/api/documents/${id}`, { method: "PATCH", body: JSON.stringify(fields) }),
         "Informasi dokumen diperbarui.",
-        ["documents", "categories"],
+        ["documents", "categories", "types", "purposes"],
       ),
     [run],
   );

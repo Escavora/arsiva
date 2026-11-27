@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { handle, requireUser, requireWriter, HttpError } from "@/lib/guard";
+import { cariAtauBuat } from "@/lib/master-baru";
 import { docWith, mapDoc } from "@/lib/dto";
 import { getStorage } from "@/lib/storage";
 
@@ -24,17 +25,21 @@ export async function POST(req: Request) {
 
     const nama = String(form.get("nama") ?? "").trim();
     const tanggalKadaluarsa = String(form.get("exp") ?? "").trim();
-    const categoryId = numOrNull(form.get("categoryId"));
-    const typeId = numOrNull(form.get("typeId"));
-    const purposeId = numOrNull(form.get("purposeId"));
     const keterangan = String(form.get("ket") ?? "").trim();
 
     if (!nama) throw new HttpError(400, "Nama dokumen wajib diisi.");
-    if (!categoryId) throw new HttpError(400, "Kategori wajib dipilih.");
-    if (!typeId) throw new HttpError(400, "Jenis dokumen wajib dipilih.");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalKadaluarsa)) {
       throw new HttpError(400, "Tanggal kedaluwarsa tidak valid.");
     }
+
+    // "Lainnya": nama baru diketik pengguna → dipakai yang sudah ada (tanpa beda
+    // huruf besar/kecil) atau ditambahkan ke master data.
+    const categoryId = numOrNull(form.get("categoryId")) ?? (await cariAtauBuat(schema.categories, form.get("categoryBaru")));
+    const typeId = numOrNull(form.get("typeId")) ?? (await cariAtauBuat(schema.documentTypes, form.get("typeBaru")));
+    const purposeId = numOrNull(form.get("purposeId")) ?? (await cariAtauBuat(schema.purposes, form.get("purposeBaru")));
+
+    if (!categoryId) throw new HttpError(400, "Kategori wajib dipilih.");
+    if (!typeId) throw new HttpError(400, "Jenis dokumen wajib dipilih.");
 
     // Berkas opsional — dokumen bisa didaftarkan dulu, scan menyusul.
     let stored: { key: string; fileName: string; size: number; mimeType: string } | null = null;

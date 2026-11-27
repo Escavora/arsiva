@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { handle, requireUser, requireWriter, requireAdmin, HttpError } from "@/lib/guard";
 import { docWith, mapDoc } from "@/lib/dto";
 import { getStorage } from "@/lib/storage";
+import { cariAtauBuat } from "@/lib/master-baru";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -26,7 +27,8 @@ export async function GET(_req: Request, { params }: Ctx) {
 
 /**
  * PATCH /api/documents/:id — ubah informasi atau tandai diproses.
- * Body: { p?: boolean, nama?, ket?, exp?, categoryId?, typeId?, purposeId? }
+ * Body: { p?: boolean, nama?, ket?, exp?, categoryId?, typeId?, purposeId?,
+ *         categoryBaru?, typeBaru?, purposeBaru? }  (…Baru = pilihan "Lainnya")
  */
 export async function PATCH(req: Request, { params }: Ctx) {
   return handle(async () => {
@@ -57,6 +59,18 @@ export async function PATCH(req: Request, { params }: Ctx) {
     }
     for (const key of ["categoryId", "typeId", "purposeId"] as const) {
       if (body[key] != null && !Number.isNaN(Number(body[key]))) patch[key] = Number(body[key]);
+    }
+    // Tujuan opsional: null eksplisit = dikosongkan. (Kategori & jenis wajib, jadi null diabaikan.)
+    if (body.purposeId === null) patch.purposeId = null;
+    // Pilihan "Lainnya": nama baru → dipakai yang sudah ada atau ditambahkan ke master data.
+    const baru = [
+      ["categoryId", schema.categories, body.categoryBaru],
+      ["typeId", schema.documentTypes, body.typeBaru],
+      ["purposeId", schema.purposes, body.purposeBaru],
+    ] as const;
+    for (const [key, tabel, nama] of baru) {
+      const idBaru = await cariAtauBuat(tabel, nama);
+      if (idBaru) patch[key] = idBaru;
     }
 
     await db.update(schema.documents).set(patch).where(eq(schema.documents.id, doc.id));

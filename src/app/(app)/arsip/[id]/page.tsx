@@ -21,7 +21,7 @@ import { useArsiva } from "@/components/arsiva/store";
 import { KepalaHalaman, Memuat } from "@/components/arsiva/kepala";
 import { LabelKategori, TagKategori } from "@/components/arsiva/warna";
 import { useKonfirmasi } from "@/components/arsiva/konfirmasi";
-import { fmt, fmtShort } from "@/lib/arsiva";
+import { fmt, fmtShort, LAIN } from "@/lib/arsiva";
 
 export default function DetailPage() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function DetailPage() {
   const [editOpen, setEditOpen] = React.useState(false);
   const [sedang, setSedang] = React.useState(false);
   const { minta, dialog: dialogKonfirmasi } = useKonfirmasi();
-  const [form, setForm] = React.useState({ nama: "", ket: "", exp: "", categoryId: "", typeId: "", purposeId: "" });
+  const [form, setForm] = React.useState({ nama: "", ket: "", exp: "", categoryId: "", typeId: "", purposeId: "", categoryBaru: "", typeBaru: "", purposeBaru: "" });
 
   const bukaEdit = () => {
     if (!cur) return;
@@ -48,6 +48,9 @@ export default function DetailPage() {
       categoryId: cur.categoryId != null ? String(cur.categoryId) : "",
       typeId: cur.typeId != null ? String(cur.typeId) : "",
       purposeId: cur.purposeId != null ? String(cur.purposeId) : "",
+      categoryBaru: "",
+      typeBaru: "",
+      purposeBaru: "",
     });
     setEditOpen(true);
   };
@@ -56,15 +59,24 @@ export default function DetailPage() {
     if (!cur) return;
     if (!form.nama.trim()) return say("Nama dokumen wajib diisi.");
     if (!form.categoryId) return say("Kategori wajib dipilih.");
+    if (form.categoryId === LAIN && !form.categoryBaru.trim()) return say("Tulis kategori lainnya.");
     if (!form.typeId) return say("Jenis dokumen wajib dipilih.");
+    if (form.typeId === LAIN && !form.typeBaru.trim()) return say("Tulis jenis dokumen lainnya.");
+    if (form.purposeId === LAIN && !form.purposeBaru.trim()) return say("Tulis tujuan dokumen lainnya.");
+    // "Lainnya" dikirim sebagai nama baru; server menambahkannya ke master data.
+    const id = (v: string) => (v && v !== LAIN ? Number(v) : null);
+    const baru = (v: string, teks: string) => (v === LAIN ? teks.trim() : undefined);
     setSedang(true);
     const ok = await updateDoc(cur.id, {
       nama: form.nama.trim(),
       ket: form.ket,
       exp: form.exp,
-      categoryId: Number(form.categoryId),
-      typeId: Number(form.typeId),
-      purposeId: form.purposeId ? Number(form.purposeId) : null,
+      categoryId: id(form.categoryId),
+      typeId: id(form.typeId),
+      purposeId: id(form.purposeId),
+      categoryBaru: baru(form.categoryId, form.categoryBaru),
+      typeBaru: baru(form.typeId, form.typeBaru),
+      purposeBaru: baru(form.purposeId, form.purposeBaru),
     });
     setSedang(false);
     if (ok) setEditOpen(false);
@@ -337,21 +349,36 @@ export default function DetailPage() {
                 <select id="id-jenis-dokumen" className="input" value={form.typeId} onChange={(e) => setForm((v) => ({ ...v, typeId: e.target.value }))}>
                   <option value="">Pilih jenis…</option>
                   {state.types.map((t) => <option key={t.id} value={String(t.id)}>{t.nama}</option>)}
+                  <option value={LAIN}>Lainnya…</option>
                 </select>
+                {form.typeId === LAIN && (
+                  <input className="input" aria-label="Jenis dokumen lainnya" placeholder="Tulis jenis dokumen" maxLength={80} autoFocus
+                    value={form.typeBaru} onChange={(e) => setForm((v) => ({ ...v, typeBaru: e.target.value }))} style={{ marginTop: 6 }} />
+                )}
               </div>
               <div className="field">
                 <label htmlFor="id-tujuan-dokumen">Tujuan dokumen</label>
                 <select id="id-tujuan-dokumen" className="input" value={form.purposeId} onChange={(e) => setForm((v) => ({ ...v, purposeId: e.target.value }))}>
                   <option value="">Pilih tujuan…</option>
                   {state.purposes.map((t) => <option key={t.id} value={String(t.id)}>{t.nama}</option>)}
+                  <option value={LAIN}>Lainnya…</option>
                 </select>
+                {form.purposeId === LAIN && (
+                  <input className="input" aria-label="Tujuan dokumen lainnya" placeholder="Tulis tujuan dokumen" maxLength={80} autoFocus
+                    value={form.purposeBaru} onChange={(e) => setForm((v) => ({ ...v, purposeBaru: e.target.value }))} style={{ marginTop: 6 }} />
+                )}
               </div>
               <div className="field">
                 <label htmlFor="id-kategori-label">Kategori / label</label>
                 <select id="id-kategori-label" className="input" value={form.categoryId} onChange={(e) => setForm((v) => ({ ...v, categoryId: e.target.value }))}>
                   <option value="">Pilih kategori…</option>
                   {state.cats.map((c) => <option key={c.id} value={String(c.id)}>{c.nama}</option>)}
+                  <option value={LAIN}>Lainnya…</option>
                 </select>
+                {form.categoryId === LAIN && (
+                  <input className="input" aria-label="Kategori lainnya" placeholder="Tulis kategori" maxLength={80} autoFocus
+                    value={form.categoryBaru} onChange={(e) => setForm((v) => ({ ...v, categoryBaru: e.target.value }))} style={{ marginTop: 6 }} />
+                )}
               </div>
               <div className="field">
                 <label htmlFor="id-tanggal-kedaluwarsa">Tanggal kedaluwarsa</label>

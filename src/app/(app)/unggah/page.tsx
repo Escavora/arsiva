@@ -21,10 +21,9 @@ import {
 import { KepalaHalaman, RONA_HALAMAN } from "@/components/arsiva/kepala";
 import { useArsiva } from "@/components/arsiva/store";
 import { TagKategori } from "@/components/arsiva/warna";
-import { days, fmt } from "@/lib/arsiva";
+import { days, fmt, LAIN } from "@/lib/arsiva";
 
-const kosong = { nama: "", typeId: "", purposeId: "", categoryId: "", exp: "", ket: "" };
-
+const kosong = { nama: "", typeId: "", purposeId: "", categoryId: "", exp: "", ket: "", typeBaru: "", purposeBaru: "", categoryBaru: "" };
 // Sama dengan assertUploadable() di src/lib/storage.ts — server tetap memeriksa ulang.
 const MAKS_BYTE = 20 * 1024 * 1024;
 const TIPE_BOLEH = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
@@ -75,14 +74,21 @@ export default function UnggahPage() {
   const kirim = async () => {
     if (!up.nama.trim()) return say("Isi nama dokumen terlebih dahulu.");
     if (!up.typeId) return say("Pilih jenis dokumen.");
+    if (up.typeId === LAIN && !up.typeBaru.trim()) return say("Tulis jenis dokumen lainnya.");
+    if (up.purposeId === LAIN && !up.purposeBaru.trim()) return say("Tulis tujuan dokumen lainnya.");
     if (!up.categoryId) return say("Pilih kategori dokumen.");
+    if (up.categoryId === LAIN && !up.categoryBaru.trim()) return say("Tulis kategori lainnya.");
     if (!up.exp) return say("Isi tanggal kedaluwarsa.");
 
     const fd = new FormData();
     fd.set("nama", up.nama.trim());
-    fd.set("categoryId", up.categoryId);
-    fd.set("typeId", up.typeId);
-    if (up.purposeId) fd.set("purposeId", up.purposeId);
+    const pasang = (kunci: "categoryId" | "typeId" | "purposeId", baru: "categoryBaru" | "typeBaru" | "purposeBaru") => {
+      if (up[kunci] === LAIN) fd.set(baru, up[baru].trim());
+      else if (up[kunci]) fd.set(kunci, up[kunci]);
+    };
+    pasang("categoryId", "categoryBaru");
+    pasang("typeId", "typeBaru");
+    pasang("purposeId", "purposeBaru");
     fd.set("exp", up.exp);
     fd.set("ket", up.ket);
     if (file) fd.set("file", file);
@@ -119,11 +125,14 @@ export default function UnggahPage() {
     : { label: "Aman", warna: "var(--color-accent-500)", teks: "var(--color-accent-200)", ikon: <ShieldCheck size={18} weight="duotone" />, ket: `${sisa} hari lagi` };
   const tglPengingat = up.exp ? kurangiHari(up.exp, threshold) : null;
 
-  const nama = (id: string, daftar: { id: number; nama: string }[]) => daftar.find((x) => String(x.id) === id)?.nama;
+  const nama = (id: string, daftar: { id: number; nama: string }[], baru: string) =>
+    id === LAIN ? baru.trim() || undefined : daftar.find((x) => String(x.id) === id)?.nama;
+  const namaKategori = nama(up.categoryId, state.cats, up.categoryBaru);
+  const namaJenis = nama(up.typeId, state.types, up.typeBaru);
   const periksa = [
     { label: "Nama dokumen", ok: !!up.nama.trim() },
-    { label: "Jenis dokumen", ok: !!up.typeId },
-    { label: "Kategori", ok: !!up.categoryId },
+    { label: "Jenis dokumen", ok: !!namaJenis },
+    { label: "Kategori", ok: !!namaKategori },
     { label: "Tanggal kedaluwarsa", ok: !!up.exp },
     { label: "Berkas hasil scan", ok: !!file, opsional: true },
   ];
@@ -222,21 +231,36 @@ export default function UnggahPage() {
                 <select id="unggah-jenis-dokumen" className="input" value={up.typeId} onChange={(e) => setUp((v) => ({ ...v, typeId: e.target.value }))}>
                   <option value="">Pilih jenis…</option>
                   {state.types.map((t) => <option key={t.id} value={String(t.id)}>{t.nama}</option>)}
+                  <option value={LAIN}>Lainnya…</option>
                 </select>
+                {up.typeId === LAIN && (
+                  <input className="input" aria-label="Jenis dokumen lainnya" placeholder="Tulis jenis dokumen" maxLength={80} autoFocus
+                    value={up.typeBaru} onChange={(e) => setUp((v) => ({ ...v, typeBaru: e.target.value }))} style={{ marginTop: 6 }} />
+                )}
               </div>
               <div className="field">
                 <label htmlFor="unggah-tujuan-dokumen">Tujuan dokumen</label>
                 <select id="unggah-tujuan-dokumen" className="input" value={up.purposeId} onChange={(e) => setUp((v) => ({ ...v, purposeId: e.target.value }))}>
                   <option value="">Pilih tujuan…</option>
                   {state.purposes.map((t) => <option key={t.id} value={String(t.id)}>{t.nama}</option>)}
+                  <option value={LAIN}>Lainnya…</option>
                 </select>
+                {up.purposeId === LAIN && (
+                  <input className="input" aria-label="Tujuan dokumen lainnya" placeholder="Tulis tujuan dokumen" maxLength={80} autoFocus
+                    value={up.purposeBaru} onChange={(e) => setUp((v) => ({ ...v, purposeBaru: e.target.value }))} style={{ marginTop: 6 }} />
+                )}
               </div>
               <div className="field">
                 <label htmlFor="unggah-kategori-label">Kategori / label</label>
                 <select id="unggah-kategori-label" className="input" value={up.categoryId} onChange={(e) => setUp((v) => ({ ...v, categoryId: e.target.value }))}>
                   <option value="">Pilih kategori…</option>
                   {state.cats.map((c) => <option key={c.id} value={String(c.id)}>{c.nama}</option>)}
+                  <option value={LAIN}>Lainnya…</option>
                 </select>
+                {up.categoryId === LAIN && (
+                  <input className="input" aria-label="Kategori lainnya" placeholder="Tulis kategori" maxLength={80} autoFocus
+                    value={up.categoryBaru} onChange={(e) => setUp((v) => ({ ...v, categoryBaru: e.target.value }))} style={{ marginTop: 6 }} />
+                )}
               </div>
               <div className="field">
                 <label htmlFor="unggah-tanggal-kedaluwarsa">Tanggal kedaluwarsa</label>
@@ -267,8 +291,8 @@ export default function UnggahPage() {
                 </div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                   {status && <span className="tag" style={{ background: `color-mix(in srgb, ${status.warna} 22%, transparent)`, color: status.teks }}>{status.label}</span>}
-                  {nama(up.categoryId, state.cats) && <TagKategori nama={nama(up.categoryId, state.cats)!} />}
-                  {nama(up.typeId, state.types) && <span className="tag tag-neutral">{nama(up.typeId, state.types)}</span>}
+                  {namaKategori && <TagKategori nama={namaKategori} />}
+                  {namaJenis && <span className="tag tag-neutral">{namaJenis}</span>}
                 </div>
               </div>
             </div>

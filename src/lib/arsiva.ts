@@ -405,3 +405,6 @@ export function analytics(all: ViewDoc[], th: number, counts: Counts): Analytics
 export function initials(name: string): string {
   return name.split(" ").slice(0, 2).map((w) => w[0]).join("");
 }
+
+/** Nilai <option> "Lainnya…" di dropdown jenis/tujuan/kategori: nama diketik pengguna, server menambahkannya ke master data. */
+export const LAIN = "lain";
