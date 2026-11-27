@@ -13,6 +13,7 @@ import {
   FloppyDisk,
   GoogleLogo,
   ShieldCheck,
+  Copy,
 } from "@phosphor-icons/react";
 import { KepalaHalaman, RONA_HALAMAN } from "@/components/arsiva/kepala";
 import { useArsiva, type ApiUser } from "@/components/arsiva/store";
@@ -47,7 +48,7 @@ const inisial = (nama: string) =>
 
 export default function AksesPage() {
   const router = useRouter();
-  const { state, isAdmin, setUserPeran, toggleUser, removeUser, addUser, updateUser, say } = useArsiva();
+  const { state, me, isAdmin, setUserPeran, toggleUser, removeUser, addUser, updateUser, resetSandi, say } = useArsiva();
   const { minta, dialog: dialogKonfirmasi } = useKonfirmasi();
   const isStaf = !isAdmin;
 
@@ -57,10 +58,56 @@ export default function AksesPage() {
   const [editForm, setEditForm] = React.useState({ nama: "", email: "", unit: "" });
   const [menyimpan, setMenyimpan] = React.useState(false);
 
+  // Atur ulang kata sandi (hanya Team Member & Pembaca). `hasil` = kata sandi baru, tampil sekali.
+  const [sandiUser, setSandiUser] = React.useState<ApiUser | null>(null);
+  const [sandiBaru, setSandiBaru] = React.useState("");
+  const [hasil, setHasil] = React.useState<string | null>(null);
+  const [mengatur, setMengatur] = React.useState(false);
+  const [tersalin, setTersalin] = React.useState(false);
+  const [penggunaBaru, setPenggunaBaru] = React.useState(false);
+
+  const bukaSandi = (u: ApiUser) => {
+    setSandiUser(u);
+    setPenggunaBaru(false);
+    setSandiBaru("");
+    setHasil(null);
+    setTersalin(false);
+  };
+  const tutupSandi = () => {
+    if (mengatur) return;
+    setSandiUser(null);
+    setHasil(null);
+    setSandiBaru("");
+  };
+  const aturSandi = async () => {
+    if (!sandiUser) return;
+    if (sandiBaru.trim() && sandiBaru.trim().length < 8) return say("Kata sandi minimal 8 karakter.");
+    setMengatur(true);
+    const baru = await resetSandi(sandiUser.id, sandiBaru.trim());
+    setMengatur(false);
+    if (baru) setHasil(baru);
+  };
+  const salin = async () => {
+    if (!hasil) return;
+    try {
+      await navigator.clipboard.writeText(hasil);
+      setTersalin(true);
+    } catch {
+      say("Gagal menyalin. Salin kata sandi secara manual.");
+    }
+  };
+
   const userCountText = `${state.users.length} pengguna · ${state.users.filter((u) => u.aktif).length} aktif`;
 
   const tambah = async () => {
-    if (await addUser(nu)) setNu({ nama: "", email: "", unit: "", peran: "Team Member" });
+    const r = await addUser(nu);
+    if (!r) return;
+    setNu({ nama: "", email: "", unit: "", peran: "Team Member" });
+    // Tampilkan kata sandi awal sekali, memakai dialog yang sama dengan atur ulang.
+    setSandiUser(r.user);
+    setPenggunaBaru(true);
+    setHasil(r.passwordAwal);
+    setTersalin(false);
   };
 
   const bukaEditUser = (u: ApiUser) => {
@@ -108,7 +155,7 @@ export default function AksesPage() {
                   <th className="hidden xl:table-cell" style={{ width: 112 }}>Unit kerja</th>
                   <th style={{ width: 124 }}>Peran</th>
                   <th style={{ width: 88 }}>Status</th>
-                  <th style={{ width: 160 }} />
+                  <th style={{ width: 188 }} />
                 </tr>
               </thead>
               <tbody>
@@ -167,9 +214,14 @@ export default function AksesPage() {
                     <td style={{ textAlign: "right" }}>
                       {isAdmin && (
                         <div style={{ display: "flex", gap: 2, justifyContent: "flex-end" }}>
-                          <button type="button" className="btn btn-ghost btn-icon" onClick={() => bukaEditUser(u)} title="Ubah data pengguna" style={{ width: 26, height: 26 }}>
+                          <button type="button" className="btn btn-ghost btn-icon" onClick={() => bukaEditUser(u)} title="Ubah data pengguna" aria-label={`Ubah data ${u.nama}`} style={{ width: 26, height: 26 }}>
                             <PencilSimple size={13} />
                           </button>
+                          {u.peran !== "Admin" && u.email !== me.email && (
+                            <button type="button" className="btn btn-ghost btn-icon" onClick={() => bukaSandi(u)} title="Atur ulang kata sandi" aria-label={`Atur ulang kata sandi ${u.nama}`} style={{ width: 26, height: 26 }}>
+                              <Key size={13} />
+                            </button>
+                          )}
                           <button type="button" className="btn btn-ghost" onClick={() => void toggleUser(u.id, !u.aktif)} style={{ fontSize: "var(--t-label)" }}>{u.aktif ? "Nonaktifkan" : "Aktifkan"}</button>
                           <button
                             type="button"
@@ -297,6 +349,75 @@ export default function AksesPage() {
                 {menyimpan ? "Menyimpan…" : "Simpan Perubahan"}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dialog: atur ulang kata sandi */}
+      {sandiUser && (
+        <div className="dialog-backdrop" onClick={tutupSandi}>
+          <div className="dialog" role="dialog" aria-labelledby="judul-atur-sandi" style={{ width: "min(440px, 100%)" }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <h5 id="judul-atur-sandi" style={{ margin: 0 }}>{penggunaBaru ? "Pengguna ditambahkan" : "Atur ulang kata sandi"}</h5>
+              <button type="button" className="btn btn-secondary btn-icon" onClick={tutupSandi} style={{ marginLeft: "auto" }} aria-label="Tutup">
+                <X size={16} />
+              </button>
+            </div>
+
+            {!hasil ? (
+              <>
+                <p style={{ margin: 0, fontSize: "var(--t-ket)", color: "color-mix(in srgb, var(--color-text) 72%, transparent)" }}>
+                  Kata sandi baru untuk <strong style={{ color: "var(--color-text)" }}>{sandiUser.nama}</strong> ({sandiUser.peran}).
+                  Kata sandi lama tidak bisa dilihat karena hanya disimpan dalam bentuk terenkripsi.
+                </p>
+                <div className="field">
+                  <label htmlFor="akses-sandi-baru">Kata sandi baru</label>
+                  <input
+                    id="akses-sandi-baru" className="input" type="text" autoComplete="off" spellCheck={false}
+                    placeholder="Kosongkan untuk dibuatkan acak" value={sandiBaru}
+                    onChange={(e) => setSandiBaru(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") void aturSandi(); }}
+                  />
+                </div>
+                <div style={{ fontSize: "var(--t-label)", color: "color-mix(in srgb, var(--color-text) 62%, transparent)", display: "flex", gap: 7 }}>
+                  <LockKey size={14} style={{ flex: "none", marginTop: 1 }} />
+                  <span>Minimal 8 karakter. Pengguna ini akan dikeluarkan dari semua perangkat dan harus masuk lagi dengan kata sandi baru.</span>
+                </div>
+                <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 2 }}>
+                  <button type="button" className="btn btn-secondary" onClick={tutupSandi} disabled={mengatur}>Batal</button>
+                  <button type="button" className="btn btn-primary" onClick={() => void aturSandi()} disabled={mengatur}>
+                    <Key size={15} />
+                    {mengatur ? "Menyimpan…" : sandiBaru.trim() ? "Simpan Kata Sandi" : "Buat Kata Sandi Acak"}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p style={{ margin: 0, fontSize: "var(--t-ket)", color: "color-mix(in srgb, var(--color-text) 72%, transparent)" }}>
+                  {penggunaBaru ? "Kata sandi awal untuk " : "Kata sandi "}
+                  <strong style={{ color: "var(--color-text)" }}>{sandiUser.nama}</strong>
+                  {penggunaBaru
+                    ? `. Sampaikan ke yang bersangkutan bersama emailnya (${sandiUser.email}); ia bisa menggantinya sendiri setelah masuk.`
+                    : " sudah diganti. Sampaikan ke yang bersangkutan."}
+                </p>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <code style={{ flex: 1, minWidth: 0, padding: "9px 12px", borderRadius: "var(--radius-md)", background: "var(--color-surface-2)", boxShadow: "inset 0 0 0 1px var(--color-divider)", fontSize: "var(--t-isi)", overflowWrap: "anywhere", userSelect: "all" }}>
+                    {hasil}
+                  </code>
+                  <button type="button" className="btn btn-secondary" onClick={() => void salin()}>
+                    {tersalin ? <CheckCircle size={15} /> : <Copy size={15} />}
+                    {tersalin ? "Tersalin" : "Salin"}
+                  </button>
+                </div>
+                <div style={{ fontSize: "var(--t-label)", color: "color-mix(in srgb, var(--color-text) 62%, transparent)", display: "flex", gap: 7 }}>
+                  <LockKey size={14} style={{ flex: "none", marginTop: 1 }} />
+                  <span>Kata sandi ini hanya tampil sekali dan tidak disimpan di ARSIVA. Setelah dialog ditutup, Anda tidak bisa melihatnya lagi.</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 2 }}>
+                  <button type="button" className="btn btn-primary" onClick={tutupSandi}>Selesai</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

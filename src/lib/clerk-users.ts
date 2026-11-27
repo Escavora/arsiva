@@ -114,6 +114,20 @@ export async function ubahEmail(clerkId: string, emailBaru: string): Promise<voi
   }
 }
 
+/**
+ * Atur ulang kata sandi oleh Admin. Semua sesi pengguna itu dikeluarkan, jadi
+ * kata sandi lama (dan perangkat yang masih login) langsung tidak berlaku.
+ * Pemeriksaan Clerk tetap jalan: kata sandi yang lemah atau pernah bocor ditolak.
+ */
+export async function gantiSandi(clerkId: string, password: string): Promise<void> {
+  const clerk = await clerkClient();
+  try {
+    await clerk.users.updateUser(clerkId, { password, signOutOfOtherSessions: true });
+  } catch (err) {
+    throw galatClerk(err, "Gagal mengganti kata sandi di Clerk.");
+  }
+}
+
 /** Nonaktifkan = blokir (tidak bisa masuk); aktifkan = buka blokir. */
 export async function setAktif(clerkId: string, aktif: boolean): Promise<void> {
   const clerk = await clerkClient();

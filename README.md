@@ -80,8 +80,6 @@ Belum ada tes otomatis. Yang belum dikerjakan:
 - Uji di produksi: login sampai dasbor, unggah berkas ke R2, dan login Google.
 - Instance produksi Clerk dengan domain sendiri.
 - Verifikasi domain di Resend agar bisa mengirim ke penerima mana pun.
-- Kata sandi awal pengguna baru masih `arsiva123` bila Admin tidak mengisinya;
-  sebaiknya diganti acak per pengguna.
 - Verifikasi dua langkah dan audit log persisten.
 - Tombol "Lupa kata sandi?" dan "Ingat perangkat ini" di halaman login belum berfungsi.
 - `GET /api/documents` mengembalikan semua dokumen tanpa paginasi.

@@ -1,6 +1,7 @@
 import { asc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { buatAkun, hapusAkun, idTertautGoogle } from "@/lib/clerk-users";
+import { frasaSandi } from "@/lib/frasa-sandi";
 import { handle, requireUser, requireAdmin, HttpError } from "@/lib/guard";
 import { eq } from "drizzle-orm";
 
@@ -42,7 +43,8 @@ export async function POST(req: Request) {
     const exists = await db.query.user.findFirst({ where: eq(schema.user.email, mail) });
     if (exists) throw new HttpError(409, "Email sudah terdaftar.");
 
-    const pass = String(password ?? "").trim() || "arsiva123";
+    // Kosong = frasa sandi acak per pengguna; dikembalikan sekali sebagai passwordAwal.
+    const pass = String(password ?? "").trim() || frasaSandi();
     if (pass.length < 8) throw new HttpError(400, "Kata sandi minimal 8 karakter.");
 
     const unitKerja = String(unit ?? "").trim() || "Retail Credit Operation Section";

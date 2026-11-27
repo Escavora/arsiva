@@ -161,8 +161,11 @@ type Ctx = {
   setUserPeran: (id: string, peran: Role) => Promise<void>;
   toggleUser: (id: string, aktif: boolean) => Promise<void>;
   removeUser: (id: string) => Promise<void>;
-  addUser: (u: { nama: string; email: string; unit: string; peran: Role }) => Promise<boolean>;
+  /** Mengembalikan pengguna baru beserta kata sandi awalnya (tampil sekali), atau null bila gagal. */
+  addUser: (u: { nama: string; email: string; unit: string; peran: Role }) => Promise<{ user: ApiUser; passwordAwal: string } | null>;
   updateUser: (id: string, fields: { nama: string; email: string; unit: string }) => Promise<boolean>;
+  /** Admin mengatur ulang kata sandi pengguna lain; kosong = frasa acak. Mengembalikan kata sandi baru, atau null bila gagal. */
+  resetSandi: (id: string, password: string) => Promise<string | null>;
   // lain-lain
   markNotificationsRead: () => Promise<void>;
   logout: () => Promise<void>;
@@ -488,9 +491,28 @@ export function ArsivaProvider({ children }: { children: React.ReactNode }) {
     [run],
   );
   const addUser = React.useCallback(
-    (u: { nama: string; email: string; unit: string; peran: Role }) =>
-      run(() => api("/api/users", { method: "POST", body: JSON.stringify(u) }), `Pengguna ${u.nama} ditambahkan (kata sandi awal: arsiva123).`, ["users"]),
+    async (u: { nama: string; email: string; unit: string; peran: Role }) => {
+      let hasil: { user: ApiUser; passwordAwal: string } | null = null;
+      const ok = await run(
+        async () => { hasil = await api<{ user: ApiUser; passwordAwal: string }>("/api/users", { method: "POST", body: JSON.stringify(u) }); },
+        `Pengguna ${u.nama} ditambahkan.`,
+        ["users"],
+      );
+      return ok ? hasil : null;
+    },
     [run],
+  );
+  const resetSandi = React.useCallback(
+    async (id: string, password: string) => {
+      try {
+        const r = await api<{ password: string }>(`/api/users/${id}/sandi`, { method: "POST", body: JSON.stringify({ password }) });
+        return r.password;
+      } catch (e) {
+        fail(e);
+        return null;
+      }
+    },
+    [fail],
   );
   const updateUser = React.useCallback(
     (id: string, fields: { nama: string; email: string; unit: string }) =>
@@ -516,7 +538,7 @@ export function ArsivaProvider({ children }: { children: React.ReactNode }) {
     addType, removeType, addPurpose, removePurpose,
     setNotarisAktif, addNotaris, removeNotaris, addSchedule, cancelSchedule,
     addShare, revokeShare, clearShares,
-    setUserPeran, toggleUser, removeUser, addUser, updateUser,
+    setUserPeran, toggleUser, removeUser, addUser, updateUser, resetSandi,
     markNotificationsRead, logout, say,
   };
 

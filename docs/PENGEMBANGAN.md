@@ -38,6 +38,12 @@ akun demo yang sudah ada, `npm run sandi:demo` menggantinya dengan frasa baru,
 mengeluarkan sesi lamanya, lalu mencetaknya sekali. Kata sandi disimpan di Clerk,
 bukan di database; panjang minimal 8 karakter.
 
+Di aplikasi, Admin mengelola kata sandi lewat halaman **Kelola Hak Akses**:
+pengguna baru mendapat frasa sandi acak, dan ikon kunci di tiap baris Team Member
+atau Pembaca mengatur ulang kata sandinya (diketik atau acak) sekaligus
+mengeluarkan semua sesinya. Keduanya menampilkan kata sandi sekali saja. Kata
+sandi lama tidak bisa dilihat karena Clerk hanya menyimpan hash-nya.
+
 ## Perintah
 
 | Perintah | Kegunaan |

@@ -8,7 +8,7 @@ import "../../scripts/load-env";
 import { eq } from "drizzle-orm";
 import { db, schema } from "./index";
 import { createClerkClient } from "@clerk/backend";
-import { frasaSandi } from "../../scripts/frasa-sandi";
+import { frasaSandi } from "../lib/frasa-sandi";
 import {
   seedCats,
   seedDocs,

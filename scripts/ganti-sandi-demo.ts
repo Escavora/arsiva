@@ -12,7 +12,7 @@ import { eq } from "drizzle-orm";
 import { createClerkClient } from "@clerk/backend";
 import { db, schema } from "../src/db";
 import { seedUsers } from "../src/lib/arsiva";
-import { frasaSandi } from "./frasa-sandi";
+import { frasaSandi } from "../src/lib/frasa-sandi";
 
 async function main() {
   const secretKey = process.env.CLERK_SECRET_KEY;

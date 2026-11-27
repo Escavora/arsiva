@@ -1,7 +1,7 @@
 /**
- * Pembuat frasa sandi acak untuk akun demo: 5 kata + 2 angka, mis. "kopi-jendela-arsip-hujan-pena-72".
- * Diacak dengan crypto.randomInt (bukan Math.random). Hasilnya hanya dicetak ke terminal,
- * tidak pernah ditulis ke berkas.
+ * Pembuat frasa sandi acak (akun demo dan reset kata sandi oleh Admin): 5 kata + 2 angka, mis. "kopi-jendela-arsip-hujan-pena-72".
+ * Diacak dengan crypto.randomInt (bukan Math.random). Hasilnya hanya ditampilkan sekali
+ * (terminal atau dialog Admin), tidak pernah ditulis ke berkas atau database.
  */
 import { randomInt } from "node:crypto";
 
